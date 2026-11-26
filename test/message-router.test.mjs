@@ -118,6 +118,40 @@ test('returns a JSON-RPC error when Codex calls a tool before the extension conn
   assert.match(clientMessages[0].error.message, /WebTrace extension is not connected/);
 });
 
+test('immediately rejects server/discover and unsupported MCP methods with -32601 without waiting for extension', async () => {
+  const clientMessages = [];
+  let waited = false;
+  const router = createBridgeRouter({
+    getExtensionSocket: () => null,
+    waitForExtensionSocket: async () => {
+      waited = true;
+      return null;
+    },
+    sendToClient: async (message) => clientMessages.push(message),
+    extensionTimeoutMs: 30_000,
+  });
+
+  await router.handleClientMessage({
+    jsonrpc: '2.0',
+    id: 'server-discover-probe-1',
+    method: 'server/discover',
+    params: {},
+  });
+  await router.handleClientMessage({
+    jsonrpc: '2.0',
+    id: 99,
+    method: 'resources/list',
+    params: {},
+  });
+
+  assert.equal(waited, false);
+  assert.equal(clientMessages.length, 2);
+  assert.equal(clientMessages[0].id, 'server-discover-probe-1');
+  assert.equal(clientMessages[0].error.code, -32601);
+  assert.equal(clientMessages[1].id, 99);
+  assert.equal(clientMessages[1].error.code, -32601);
+});
+
 test('initializes the extension server before forwarding tool calls', async () => {
   let router;
   const socket = createSocket((message) => {

@@ -1,4 +1,5 @@
 const EXTENSION_NOT_CONNECTED_CODE = -32000;
+const METHOD_NOT_FOUND_CODE = -32601;
 const EXTENSION_INIT_TIMEOUT_MS = 5_000;
 const PROTOCOL_VERSION = '2024-11-05';
 
@@ -269,8 +270,15 @@ export function createBridgeRouter({
       case 'tools/list':
         await sendResult(message.id, { tools: WEBTRACE_TOOLS });
         return true;
-      default:
+      case 'tools/call':
         return false;
+      default:
+        await sendError(
+          message.id,
+          `Method not found: ${String(message.method ?? '')}`,
+          METHOD_NOT_FOUND_CODE,
+        );
+        return true;
     }
   }
 
@@ -279,6 +287,21 @@ export function createBridgeRouter({
       return;
     }
     if (hasRequestId(message) && await handleLocalRequest(message)) {
+      return;
+    }
+
+    if (!hasRequestId(message)) {
+      const openSocket = getExtensionSocket();
+      if (isSocketOpen(openSocket)) {
+        try {
+          await initializeExtensionSocket(openSocket);
+          openSocket.send(JSON.stringify(message));
+        } catch {
+          /* ignore notification delivery failure */
+        }
+        return;
+      }
+      logger.warn?.('[WebTrace Bridge] Dropped client notification because no extension is connected');
       return;
     }
 

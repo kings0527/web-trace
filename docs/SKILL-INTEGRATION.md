@@ -67,7 +67,7 @@ WebTrace 提供 `bin/webtrace-codex-bridge.mjs`，作为 Codex 可启动的 stdi
 npm run build
 
 # 2. 注册 Codex MCP server
-codex mcp add webtrace -- node /Users/kk/git/web-trace/bin/webtrace-codex-bridge.mjs
+codex mcp add webtrace -- node /path/to/web-trace/bin/webtrace-codex-bridge.mjs
 
 # 3. 重启 Codex；保持 Edge WebTrace 扩展已加载
 codex mcp list

@@ -36,7 +36,7 @@ port is already used by another Codex session, the bridge automatically tries
 the next ports in the range.
 
 ```bash
-codex mcp add webtrace -- node /Users/kk/git/web-trace/bin/webtrace-codex-bridge.mjs
+codex mcp add webtrace -- node /path/to/web-trace/bin/webtrace-codex-bridge.mjs
 ```
 
 After changing extension code, rebuild and reload the unpacked extension in
